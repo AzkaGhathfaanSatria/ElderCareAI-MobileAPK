@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/api_client.dart';
+import '../core/config.dart';
 import '../core/theme.dart';
 import '../core/validators.dart';
 import '../state/auth_controller.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/server_address_dialog.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
@@ -165,6 +167,27 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ],
+                      ),
+                      Center(
+                        child: TextButton.icon(
+                          onPressed: _loading
+                              ? null
+                              : () async {
+                                  final changed = await showServerAddressDialog(context);
+                                  if (changed && mounted) {
+                                    setState(() {
+                                      _error = null;
+                                      _notice = 'Alamat server diperbarui: ${AppConfig.apiBaseUrl}';
+                                    });
+                                  }
+                                },
+                          icon: const Icon(Icons.dns_outlined, size: 16),
+                          label: const Text(
+                            'Alamat server',
+                            style: TextStyle(fontSize: 13),
+                          ),
+                          style: TextButton.styleFrom(foregroundColor: AppColors.muted),
+                        ),
                       ),
                     ],
                   ),

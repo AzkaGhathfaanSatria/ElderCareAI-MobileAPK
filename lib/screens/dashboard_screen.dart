@@ -4,11 +4,13 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/local_alerts.dart';
 import '../core/polling.dart';
 import '../core/push_service.dart';
 import '../core/theme.dart';
 import '../core/wearable_bridge.dart';
 import '../models/elder.dart';
+import '../models/notification.dart';
 import '../models/user.dart';
 import '../services/account_service.dart';
 import '../services/elder_service.dart';
@@ -36,6 +38,8 @@ class _DashboardScreenState extends State<DashboardScreen>
   StreamSubscription<RemoteMessage>? _fgSub;
   StreamSubscription<RemoteMessage>? _openedSub;
   int _unread = 0;
+  final Set<String> _seenNotifications = <String>{};
+  bool _notificationsPrimed = false;
 
   @override
   void initState() {
@@ -88,13 +92,35 @@ class _DashboardScreenState extends State<DashboardScreen>
     try {
       final items = await _account.notifications();
       final n = items.where((i) => !i.read).length;
+      _announceNew(items);
       if (mounted && n != _unread) setState(() => _unread = n);
     } catch (_) {
       // Lencana tidak kritis.
     }
   }
 
+  /// Menampilkan notifikasi sistem untuk peringatan baru yang ditemukan polling. Dilewati bila push FCM
+  /// aktif (push sudah menampilkannya) dan pada pemuatan pertama (belum ada pembanding).
+  void _announceNew(List<AppNotification> items) {
+    final fresh = items.where((i) => !i.read && !_seenNotifications.contains(i.id)).toList();
+    _seenNotifications.addAll(items.map((i) => i.id));
+    if (!_notificationsPrimed) {
+      _notificationsPrimed = true;
+      return;
+    }
+    if (PushService.instance.state == PushState.active) return;
+    for (final item in fresh.take(3)) {
+      final who = item.elderName.isNotEmpty ? item.elderName : 'Lansia';
+      LocalAlerts.instance.show(
+        id: item.id.hashCode & 0x7fffffff,
+        title: item.title,
+        body: item.description.isNotEmpty ? '$who: ${item.description}' : who,
+      );
+    }
+  }
+
   Future<void> _startPush() async {
+    await LocalAlerts.instance.requestPermission();
     final push = PushService.instance;
     await push.start(_account);
     if (!mounted) return;
@@ -108,6 +134,11 @@ class _DashboardScreenState extends State<DashboardScreen>
     _refreshUnread();
     _c.load(silent: true);
     final n = m.notification;
+    LocalAlerts.instance.show(
+      id: (m.messageId ?? '${DateTime.now().microsecondsSinceEpoch}').hashCode & 0x7fffffff,
+      title: n?.title ?? 'Peringatan',
+      body: n?.body ?? '',
+    );
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(

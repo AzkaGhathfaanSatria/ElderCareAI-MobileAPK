@@ -53,6 +53,7 @@ dependencies {
     // Pairing wearable: baca Health Connect + sync berkala murni native (lihat folder wearable/)
     implementation("androidx.health.connect:connect-client:1.1.0")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation("androidx.core:core-ktx:1.15.0")
 }
 
 // Push (FCM) aktif hanya bila google-services.json ada di android/app/. Tanpa file itu aplikasi tetap

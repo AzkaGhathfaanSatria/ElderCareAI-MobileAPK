@@ -1,11 +1,18 @@
 package com.eldercare.eldercare_mobile
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
@@ -79,6 +86,43 @@ class MainActivity : FlutterFragmentActivity() {
         channel = ch
     }
 
+    /** Android 13+ meminta izin notifikasi saat runtime; versi lama tidak perlu. */
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        if (!granted) ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
+    }
+
+    /** Notifikasi peringatan dari aplikasi sendiri (channel "alerts"); ketuk untuk membuka aplikasi. */
+    private fun showAlert(id: Int, title: String, body: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) return
+        val launch = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        } ?: return
+        val pending = PendingIntent.getActivity(
+            this,
+            id,
+            launch,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(this, "alerts")
+            .setSmallIcon(R.drawable.ic_stat_alert)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setAutoCancel(true)
+            .setContentIntent(pending)
+            .build()
+        NotificationManagerCompat.from(this).notify(id, notification)
+    }
+
     private fun captureLink(intent: Intent?) {
         val data = intent?.data ?: return
         if (data.scheme != "eldercare") return
@@ -114,6 +158,18 @@ class MainActivity : FlutterFragmentActivity() {
             "unpair" -> {
                 SyncWorker.cancel(this)
                 Prefs.unpair(this)
+                result.success(true)
+            }
+            "requestNotificationPermission" -> {
+                requestNotificationPermission()
+                result.success(true)
+            }
+            "notify" -> {
+                showAlert(
+                    call.argument<Int>("id") ?: 0,
+                    call.argument<String>("title").orEmpty(),
+                    call.argument<String>("body").orEmpty(),
+                )
                 result.success(true)
             }
             "requestPermissions" -> requestPermissions(result)
