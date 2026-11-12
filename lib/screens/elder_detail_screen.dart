@@ -9,6 +9,7 @@ import '../state/elder_detail_controller.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/elder_widgets.dart';
 import '../widgets/wearable_card.dart';
+import 'condition_history_screen.dart';
 
 class ElderDetailScreen extends StatefulWidget {
   const ElderDetailScreen({super.key, required this.elder});
@@ -136,6 +137,45 @@ class _ElderDetailScreenState extends State<ElderDetailScreen>
           _c.refresh();
         },
       ),
+      const SizedBox(height: 12),
+      AppCard(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ConditionHistoryScreen(elder: widget.elder),
+          ),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.history, color: AppColors.accent),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Riwayat kondisi',
+                    style: TextStyle(
+                      color: AppColors.ink,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Laporan kondisi ${widget.elder.nama} per periode: status, detak jantung, dan kejadian.',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.muted,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.muted),
+          ],
+        ),
+      ),
+      const SizedBox(height: 16),
       if (_c.error != null) ...[
         StatusBanner(message: _c.error!),
         const SizedBox(height: 16),

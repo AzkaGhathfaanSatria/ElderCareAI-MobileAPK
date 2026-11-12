@@ -1,4 +1,5 @@
 import '../core/api_client.dart';
+import '../models/condition_history.dart';
 import '../models/elder.dart';
 
 /// Endpoint monitoring lansia (lihat `monitoring.routes.ts` dan
@@ -8,6 +9,7 @@ import '../models/elder.dart';
 /// - GET   /elders/:id/summary        -> {heartRate, activity, sleep, risk, activityHistory, hasAlert, alert}
 /// - GET   /elders/:id/vitals?from&to -> {items: [{id, heartRate, sleep, timestamp}]} (maks. 1000, terlama dulu)
 /// - GET   /elders/:id/history        -> {items: [...]} (90 hari terakhir)
+/// - GET   /elders/:id/riwayat-kondisi?range=6h|24h|7d|30d -> {intervalMenit, ringkasan, items}
 /// - PATCH /alerts/:id                body {status: baru|ditindaklanjuti|selesai}
 /// - PATCH /falls/:id/confirm         body {confirmed: bool}
 class ElderService {
@@ -24,6 +26,11 @@ class ElderService {
     final data = res['data'];
     if (data is! List) return const [];
     return data.whereType<Map<String, dynamic>>().map(Elder.fromJson).toList();
+  }
+
+  Future<ConditionHistory> conditionHistory(String elderId, String range) async {
+    final res = await _api.get('/elders/$elderId/riwayat-kondisi?range=$range');
+    return ConditionHistory.fromJson(res);
   }
 
   Future<ElderSummary> summary(String elderId) async {
