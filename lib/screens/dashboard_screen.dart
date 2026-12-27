@@ -18,6 +18,7 @@ import '../state/auth_controller.dart';
 import '../state/dashboard_controller.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/elder_widgets.dart';
+import 'camera_list_screen.dart';
 import 'elder_detail_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
@@ -163,6 +164,16 @@ class _DashboardScreenState extends State<DashboardScreen>
     _refreshUnread();
   }
 
+  Future<void> _openCameras() async {
+    if (!mounted) return;
+    stopPolling();
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const CameraListScreen()),
+    );
+    if (!mounted) return;
+    startPolling();
+  }
+
   Future<void> _openProfile() async {
     if (!mounted) return;
     stopPolling();
@@ -208,12 +219,18 @@ class _DashboardScreenState extends State<DashboardScreen>
           ],
         ),
         actions: [
+          if (user?.role != UserRole.admin)
+            IconButton(
+              tooltip: 'Livecam',
+              onPressed: _openCameras,
+              icon: const Icon(Icons.videocam_outlined),
+            ),
           IconButton(
             tooltip: 'Notifikasi',
             onPressed: _openNotifications,
             icon: Badge(
               isLabelVisible: _unread > 0,
-              label: Text(_unread > 99 ? '99+' : '$_unread'),
+              label: Text(_unread > 9 ? '9+' : '$_unread'),
               child: const Icon(Icons.notifications_none),
             ),
           ),

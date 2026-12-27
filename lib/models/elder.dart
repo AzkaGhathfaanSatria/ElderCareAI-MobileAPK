@@ -124,6 +124,9 @@ class ElderSummary {
     this.oxygen,
     this.temperature,
     this.hrv,
+    this.steps,
+    this.distanceMeters,
+    this.caloriesKcal,
     required this.activity,
     required this.sleepHours,
     required this.risk,
@@ -138,6 +141,11 @@ class ElderSummary {
   final double? oxygen;
   final double? temperature;
   final double? hrv;
+
+  /// Total hari ini (WIB) dari jam; null bila jam belum mengirimnya.
+  final int? steps;
+  final double? distanceMeters;
+  final double? caloriesKcal;
   final int activity;
   final double sleepHours;
   final RiskLevel risk;
@@ -160,6 +168,9 @@ class ElderSummary {
       oxygen: (json['oxygen'] as num?)?.toDouble(),
       temperature: (json['temperature'] as num?)?.toDouble(),
       hrv: (json['hrv'] as num?)?.toDouble(),
+      steps: (json['steps'] as num?)?.toInt(),
+      distanceMeters: (json['distanceMeters'] as num?)?.toDouble(),
+      caloriesKcal: (json['caloriesKcal'] as num?)?.toDouble(),
       activity: (json['activity'] as num?)?.toInt() ?? 0,
       sleepHours: (json['sleep'] as num?)?.toDouble() ?? 0,
       risk: RiskLevel.fromLabel(json['risk'] as String?),

@@ -3,11 +3,14 @@ package com.eldercare.eldercare_mobile.wearable
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.BodyTemperatureRecord
+import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
+import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Duration
@@ -21,6 +24,11 @@ class Reading(val ts: Instant) {
     var temperature: Double? = null
     var hrv: Double? = null
     var sleepHours: Double? = null
+
+    // Aktivitas per interval (dijumlahkan bila beberapa record berakhir di detik yang sama).
+    var steps: Int? = null
+    var distanceMeters: Double? = null
+    var caloriesKcal: Double? = null
 }
 
 class CollectResult(val readings: List<Reading>, val notes: List<String>)
@@ -33,6 +41,9 @@ object HealthReader {
         HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
         HealthPermission.getReadPermission(BodyTemperatureRecord::class),
         HealthPermission.getReadPermission(SleepSessionRecord::class),
+        HealthPermission.getReadPermission(StepsRecord::class),
+        HealthPermission.getReadPermission(DistanceRecord::class),
+        HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class),
     )
 
     private suspend inline fun <reified T : Record> readAll(client: HealthConnectClient, range: TimeRangeFilter): List<T> {
@@ -126,6 +137,40 @@ object HealthReader {
                 }
                 notes += "Tidur: $n sesi"
             }.onFailure { notes += "Tidur gagal dibaca: ${it.message}" }
+        }
+
+        // Langkah / jarak / kalori adalah record berinterval: nilainya milik rentang [start, end], jadi dicatat
+        // di waktu akhir interval. Record yang berakhir setelah `to` ikut dibaca sync berikutnya (overlap 6 jam).
+        if (need(HealthPermission.getReadPermission(StepsRecord::class), "Langkah")) {
+            runCatching {
+                var n = 0
+                readAll<StepsRecord>(client, range).forEach { r ->
+                    if (r.count in 0L..100_000L) { at(r.endTime)?.let { x -> x.steps = (x.steps ?: 0) + r.count.toInt() }; n++ }
+                }
+                notes += "Langkah: $n record"
+            }.onFailure { notes += "Langkah gagal dibaca: ${it.message}" }
+        }
+
+        if (need(HealthPermission.getReadPermission(DistanceRecord::class), "Jarak")) {
+            runCatching {
+                var n = 0
+                readAll<DistanceRecord>(client, range).forEach { r ->
+                    val m = r.distance.inMeters
+                    if (m in 0.0..200_000.0) { at(r.endTime)?.let { x -> x.distanceMeters = (x.distanceMeters ?: 0.0) + m }; n++ }
+                }
+                notes += "Jarak: $n record"
+            }.onFailure { notes += "Jarak gagal dibaca: ${it.message}" }
+        }
+
+        if (need(HealthPermission.getReadPermission(TotalCaloriesBurnedRecord::class), "Kalori")) {
+            runCatching {
+                var n = 0
+                readAll<TotalCaloriesBurnedRecord>(client, range).forEach { r ->
+                    val k = r.energy.inKilocalories
+                    if (k in 0.0..20_000.0) { at(r.endTime)?.let { x -> x.caloriesKcal = (x.caloriesKcal ?: 0.0) + k }; n++ }
+                }
+                notes += "Kalori: $n record"
+            }.onFailure { notes += "Kalori gagal dibaca: ${it.message}" }
         }
 
         return CollectResult(byTs.values.toList(), notes)

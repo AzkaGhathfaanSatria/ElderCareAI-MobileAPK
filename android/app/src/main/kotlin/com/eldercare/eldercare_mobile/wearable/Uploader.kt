@@ -19,6 +19,10 @@ object Uploader {
         r.temperature?.let { put("temperature", Math.round(it * 100) / 100.0) }
         r.hrv?.let { put("heartRateVariability", Math.round(it * 100) / 100.0) }
         r.sleepHours?.let { put("sleepHours", it) }
+        r.steps?.let { put("steps", it) }
+        r.distanceMeters?.let { put("distanceMeters", Math.round(it * 10) / 10.0) }
+        r.caloriesKcal?.let { put("caloriesKcal", Math.round(it * 10) / 10.0) }
+        if ((r.steps ?: 0) > 0) put("moving", true)
     }
 
     /** Kirim ke POST {baseUrl}/ingest/wearable. Melempar Exception bila server menolak/tidak terjangkau. */

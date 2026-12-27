@@ -30,4 +30,20 @@ object Prefs {
     fun setLastSync(ctx: Context, t: Instant) {
         sp(ctx).edit().putLong("lastSync", t.epochSecond).apply()
     }
+
+    /** Hasil percobaan sync terakhir (berhasil atau gagal), supaya kegagalan di latar belakang bisa dilihat. */
+    fun setLastAttempt(ctx: Context, t: Instant, ok: Boolean, headline: String, details: String) {
+        sp(ctx).edit()
+            .putLong("attemptAt", t.epochSecond)
+            .putBoolean("attemptOk", ok)
+            .putString("attemptHeadline", headline)
+            .putString("attemptDetails", details.take(2000))
+            .apply()
+    }
+
+    fun lastAttemptAt(ctx: Context): Instant? =
+        sp(ctx).getLong("attemptAt", 0L).takeIf { it > 0 }?.let { Instant.ofEpochSecond(it) }
+    fun lastAttemptOk(ctx: Context): Boolean = sp(ctx).getBoolean("attemptOk", false)
+    fun lastAttemptHeadline(ctx: Context): String = sp(ctx).getString("attemptHeadline", "") ?: ""
+    fun lastAttemptDetails(ctx: Context): String = sp(ctx).getString("attemptDetails", "") ?: ""
 }

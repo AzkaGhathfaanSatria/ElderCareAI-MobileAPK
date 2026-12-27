@@ -81,6 +81,8 @@ HP dan laptop harus satu jaringan, dan firewall laptop mengizinkan port 4000:
 
 ```bash
 flutter run --dart-define=API_BASE_URL=http://192.168.x.x:4000
+
+# Tanpa --dart-define, aplikasi memakai server produksi: https://api.eldercare.unsmadiun.id
 ```
 
 Ganti `192.168.x.x` dengan IP LAN laptop (`ipconfig` / `ip a`).

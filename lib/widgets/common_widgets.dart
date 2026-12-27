@@ -40,6 +40,8 @@ class BrandHeader extends StatelessWidget {
   }
 }
 
+/// Logo ElderCare AI: pasangan lansia dalam hati, dinaungi atap pelindung, di atas garis denyut nadi.
+/// Sama dengan logo di web (`BrandMark`).
 class BrandLogo extends StatelessWidget {
   const BrandLogo({super.key, this.size = 56});
 
@@ -47,23 +49,90 @@ class BrandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Gambar digambar pada kotak 32 x 32 yang menempati 80% tile, sama seperti di web.
+    final unit = size * 0.8 / 32;
+    final offset = size * 0.1;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         color: AppColors.ink,
-        borderRadius: BorderRadius.circular(size * 0.25),
+        borderRadius: BorderRadius.circular(size * 0.16),
       ),
-      alignment: Alignment.center,
-      child: Image.asset(
-        'assets/logo_mark.png',
-        width: size * 0.74,
-        height: size * 0.74,
-        filterQuality: FilterQuality.medium,
-        semanticLabel: 'Logo ElderCare AI',
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(painter: _LogoPainter(unit: unit, offset: offset)),
+          ),
+          Positioned(
+            left: offset + 5.5 * unit,
+            top: offset + 6.5 * unit,
+            width: 21 * unit,
+            height: 21 * unit,
+            child: Image.asset(
+              'assets/logo_mark.png',
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium,
+              semanticLabel: 'Logo ElderCare AI',
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _LogoPainter extends CustomPainter {
+  const _LogoPainter({required this.unit, required this.offset});
+
+  final double unit;
+  final double offset;
+
+  Offset _p(double x, double y) => Offset(offset + x * unit, offset + y * unit);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final arch = Paint()
+      ..color = AppColors.accentLight
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.9 * unit
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final archPath = Path()
+      ..moveTo(_p(4.5, 26.5).dx, _p(4.5, 26.5).dy)
+      ..lineTo(_p(4.5, 15).dx, _p(4.5, 15).dy)
+      ..arcTo(
+        Rect.fromPoints(_p(4.5, 3.5), _p(27.5, 26.5)),
+        3.141592653589793,
+        3.141592653589793,
+        false,
+      )
+      ..lineTo(_p(27.5, 26.5).dx, _p(27.5, 26.5).dy);
+    canvas.drawPath(archPath, arch);
+
+    final pulse = Paint()
+      ..color = const Color(0xFFFF6A55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8 * unit
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final points = <Offset>[
+      _p(1.5, 29),
+      _p(8, 29),
+      _p(9.6, 26.6),
+      _p(11.8, 31),
+      _p(13.6, 29),
+      _p(30.5, 29),
+    ];
+    final pulsePath = Path()..moveTo(points.first.dx, points.first.dy);
+    for (final point in points.skip(1)) {
+      pulsePath.lineTo(point.dx, point.dy);
+    }
+    canvas.drawPath(pulsePath, pulse);
+  }
+
+  @override
+  bool shouldRepaint(_LogoPainter old) => old.unit != unit || old.offset != offset;
 }
 
 /// Kotak pesan error (merah) atau info/sukses (hijau).
@@ -76,7 +145,7 @@ class StatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isError ? AppColors.danger : AppColors.safe;
-    final background = isError ? const Color(0x1AB0432C) : const Color(0x1A74804A);
+    final background = isError ? const Color(0x1AD02F1D) : const Color(0x1A17804C);
 
     return Semantics(
       liveRegion: true,
@@ -85,7 +154,7 @@ class StatusBanner extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: color.withAlpha(90)),
         ),
         child: Row(

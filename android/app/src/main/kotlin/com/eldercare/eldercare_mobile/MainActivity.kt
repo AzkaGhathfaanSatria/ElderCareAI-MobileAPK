@@ -223,6 +223,10 @@ class MainActivity : FlutterFragmentActivity() {
             "health" to health,
             "granted" to granted,
             "total" to HealthReader.PERMISSIONS.size,
+            "lastAttemptMillis" to Prefs.lastAttemptAt(this)?.toEpochMilli(),
+            "lastAttemptOk" to Prefs.lastAttemptOk(this),
+            "lastAttemptHeadline" to Prefs.lastAttemptHeadline(this),
+            "lastAttemptDetails" to Prefs.lastAttemptDetails(this),
         )
     }
 

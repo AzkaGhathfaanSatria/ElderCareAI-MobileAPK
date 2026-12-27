@@ -17,8 +17,11 @@ import java.util.concurrent.TimeUnit
 class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result =
         try {
-            if (Prefs.isPaired(applicationContext)) Syncer.run(applicationContext)
-            Result.success()
+            if (Prefs.isPaired(applicationContext)) {
+                val o = Syncer.run(applicationContext)
+                // Kegagalan jaringan/server dicoba ulang oleh WorkManager (backoff); "belum ada data" bukan kegagalan.
+                if (!o.ok && o.headline.startsWith("Gagal mengirim")) Result.retry() else Result.success()
+            } else Result.success()
         } catch (e: Exception) {
             Result.retry()
         }

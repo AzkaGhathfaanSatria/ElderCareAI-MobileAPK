@@ -12,6 +12,10 @@ class WearableStatus {
     required this.health,
     required this.granted,
     required this.total,
+    this.lastAttempt,
+    this.lastAttemptOk = false,
+    this.lastAttemptHeadline = '',
+    this.lastAttemptDetails = '',
   });
 
   final bool paired;
@@ -23,7 +27,16 @@ class WearableStatus {
   final int granted;
   final int total;
 
+  /// Percobaan sync terakhir (termasuk yang gagal di latar belakang).
+  final DateTime? lastAttempt;
+  final bool lastAttemptOk;
+  final String lastAttemptHeadline;
+  final String lastAttemptDetails;
+
   bool get hasPermissions => granted > 0;
+
+  /// Izin baru (mis. langkah/jarak/kalori) ditambahkan setelah pairing lama: belum semua diberikan.
+  bool get missingPermissions => granted > 0 && granted < total;
 }
 
 class SyncResult {
@@ -92,6 +105,12 @@ class WearableBridge {
       },
       granted: (m['granted'] as int?) ?? 0,
       total: (m['total'] as int?) ?? 0,
+      lastAttempt: m['lastAttemptMillis'] is int
+          ? DateTime.fromMillisecondsSinceEpoch(m['lastAttemptMillis'] as int)
+          : null,
+      lastAttemptOk: m['lastAttemptOk'] == true,
+      lastAttemptHeadline: (m['lastAttemptHeadline'] as String?) ?? '',
+      lastAttemptDetails: (m['lastAttemptDetails'] as String?) ?? '',
     );
   }
 

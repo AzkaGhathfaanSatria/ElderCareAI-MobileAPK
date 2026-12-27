@@ -4,7 +4,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 ///
 /// Alamat server ditentukan dengan urutan: alamat yang disimpan pengguna di aplikasi
 /// (layar login -> "Alamat server"), lalu `--dart-define=API_BASE_URL=...`, lalu default
-/// `http://localhost:4000` (dipakai bersama `adb reverse tcp:4000 tcp:4000`).
+/// server produksi di VPS. Untuk uji lokal dengan backend di laptop:
+/// `flutter run --dart-define=API_BASE_URL=http://localhost:4000` bersama `adb reverse tcp:4000 tcp:4000`.
 ///
 /// Dengan alamat tersimpan, ganti Wi-Fi cukup mengubah IP di aplikasi, tanpa `flutter run` ulang.
 class AppConfig {
@@ -12,7 +13,7 @@ class AppConfig {
 
   static const String _rawBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://localhost:4000',
+    defaultValue: 'https://api.eldercare.unsmadiun.id',
   );
 
   static const _storageKey = 'eldercare_server_url';

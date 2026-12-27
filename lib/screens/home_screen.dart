@@ -48,7 +48,7 @@ class HomeScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
@@ -82,7 +82,9 @@ class HomeScreen extends StatelessWidget {
                   minimumSize: const Size.fromHeight(52),
                   foregroundColor: AppColors.ink,
                   side: const BorderSide(color: AppColors.border),
-                  shape: const StadiumBorder(),
+                  shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(6)),
+        ),
                 ),
               ),
             ],

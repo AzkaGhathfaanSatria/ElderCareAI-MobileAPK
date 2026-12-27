@@ -35,6 +35,12 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+
+            // R8 menghapus kelas yang dibuat Room untuk WorkManager (WorkDatabase_Impl, dicari lewat refleksi), sehingga
+            // aplikasi crash saat start: "Failed to create an instance of class androidx.work.impl.WorkDatabase".
+            // Pengecilan kode dimatikan agar WorkManager (sync jam di latar belakang) dan Health Connect aman.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }

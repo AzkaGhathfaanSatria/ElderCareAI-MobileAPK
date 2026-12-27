@@ -14,7 +14,20 @@ object Syncer {
     private const val OVERLAP_HOURS = 6L
     private const val FIRST_RUN_HOURS = 24L
 
+    /** Menjalankan sync dan menyimpan hasilnya (termasuk kegagalan) agar terlihat di aplikasi. */
     suspend fun run(ctx: Context): SyncOutcome {
+        val outcome = try {
+            runInternal(ctx)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e // pembatalan WorkManager bukan kegagalan sync; jangan ditelan
+        } catch (e: Exception) {
+            SyncOutcome("Sync gagal tak terduga.", "${e.javaClass.simpleName}: ${e.message}", false)
+        }
+        Prefs.setLastAttempt(ctx, Instant.now(), outcome.ok, outcome.headline, outcome.details)
+        return outcome
+    }
+
+    private suspend fun runInternal(ctx: Context): SyncOutcome {
         val url = Prefs.url(ctx)
         val key = Prefs.key(ctx)
         if (url.isBlank() || key.isBlank()) return SyncOutcome("Perangkat belum terhubung.", "", false)

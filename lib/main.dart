@@ -10,6 +10,7 @@ import 'screens/login_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/account_service.dart';
 import 'services/auth_service.dart';
+import 'services/camera_service.dart';
 import 'services/elder_service.dart';
 import 'state/auth_controller.dart';
 
@@ -30,6 +31,7 @@ Future<void> main() async {
         ChangeNotifierProvider<AuthController>.value(value: auth),
         Provider<ElderService>.value(value: ElderService(api)),
         Provider<AccountService>.value(value: AccountService(api)),
+        Provider<CameraService>.value(value: CameraService(api)),
       ],
       child: const ElderCareApp(),
     ),

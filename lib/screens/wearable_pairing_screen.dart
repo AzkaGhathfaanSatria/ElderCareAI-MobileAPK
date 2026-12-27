@@ -360,6 +360,16 @@ class _WearablePairingScreenState extends State<WearablePairingScreen> {
               'Server: ${s.url}',
               style: const TextStyle(fontSize: 12, color: AppColors.muted),
             ),
+            if (s.lastAttempt != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Percobaan terakhir ${_formatTime(s.lastAttempt!)}: ${s.lastAttemptHeadline}',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: s.lastAttemptOk ? AppColors.muted : AppColors.danger,
+                ),
+              ),
+            ],
             const SizedBox(height: 10),
             const Text(
               'Data dikirim otomatis tiap 15 menit. Tidak ada yang perlu dilakukan lagi.',
@@ -384,8 +394,23 @@ class _WearablePairingScreenState extends State<WearablePairingScreen> {
           loading: _busy,
           onPressed: _requestPermissionsAgain,
         ),
-      ] else
+      ] else ...[
+        if (s.missingPermissions) ...[
+          const StatusBanner(
+            isError: false,
+            message: 'Ada izin baru (langkah, jarak, kalori) yang belum diberikan. '
+                'Beri izin agar data itu ikut terkirim.',
+          ),
+          const SizedBox(height: 12),
+          PrimaryButton(
+            label: 'Beri izin yang kurang',
+            loading: _busy,
+            onPressed: _requestPermissionsAgain,
+          ),
+          const SizedBox(height: 8),
+        ],
         PrimaryButton(label: 'Sync sekarang', loading: _busy, onPressed: _syncNow),
+      ],
       const SizedBox(height: 8),
       Align(
         alignment: Alignment.centerLeft,

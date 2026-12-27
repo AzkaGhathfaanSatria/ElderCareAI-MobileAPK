@@ -9,6 +9,7 @@ import '../state/elder_detail_controller.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/elder_widgets.dart';
 import '../widgets/wearable_card.dart';
+import 'camera_list_screen.dart';
 import 'condition_history_screen.dart';
 
 class ElderDetailScreen extends StatefulWidget {
@@ -44,6 +45,23 @@ class _ElderDetailScreenState extends State<ElderDetailScreen>
 
   @override
   Future<void> onPoll() => _c.refresh();
+
+  /// Buka kamera lansia ini; polling halaman ini dijeda selama layar kamera terbuka.
+  Future<void> _openCamera() async {
+    stopPolling();
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CameraListScreen(
+          elderId: widget.elder.id,
+          elderName: widget.elder.nama,
+          openSingle: true,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    startPolling();
+    _c.refresh();
+  }
 
   /// Dialog konfirmasi, lalu jalankan aksi dan tampilkan hasilnya di SnackBar.
   Future<void> _confirmAndRun({
@@ -139,6 +157,40 @@ class _ElderDetailScreenState extends State<ElderDetailScreen>
       ),
       const SizedBox(height: 12),
       AppCard(
+        onTap: _openCamera,
+        child: Row(
+          children: [
+            const Icon(Icons.videocam_outlined, color: AppColors.accent),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Lihat kamera',
+                    style: TextStyle(
+                      color: AppColors.ink,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Pantau ${widget.elder.nama} secara langsung lewat kamera CCTV.',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.muted,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.muted),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      AppCard(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => ConditionHistoryScreen(elder: widget.elder),
@@ -205,6 +257,7 @@ class _ElderDetailScreenState extends State<ElderDetailScreen>
             action: () =>
                 _c.setAlertStatus(ActiveAlert.statusDitindaklanjuti),
           ),
+          onViewCamera: alert.isFall ? _openCamera : null,
           onResolve: () => _confirmAndRun(
             title: 'Selesaikan alert',
             message:
@@ -410,8 +463,10 @@ class _AlertCard extends StatelessWidget {
     required this.onFalseAlarm,
     required this.onFollowUp,
     required this.onResolve,
+    this.onViewCamera,
   });
 
+  final VoidCallback? onViewCamera;
   final ActiveAlert alert;
   final bool busy;
   final VoidCallback onConfirmFall;
@@ -430,7 +485,7 @@ class _AlertCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: color.withAlpha(22),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color, width: 1.5),
       ),
       child: Column(
@@ -477,6 +532,23 @@ class _AlertCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 16),
+          if (onViewCamera != null) ...[
+            OutlinedButton.icon(
+              onPressed: onViewCamera,
+              icon: const Icon(Icons.videocam_outlined),
+              label: const Text('Lihat kamera'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                foregroundColor: color,
+                side: BorderSide(color: color),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(6)),
+                ),
+                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           if (busy)
             const Center(
               child: Padding(
@@ -524,7 +596,9 @@ class _SecondaryButton extends StatelessWidget {
         minimumSize: const Size.fromHeight(52),
         foregroundColor: AppColors.ink,
         side: const BorderSide(color: AppColors.border),
-        shape: const StadiumBorder(),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(6)),
+        ),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
       child: Text(label),
