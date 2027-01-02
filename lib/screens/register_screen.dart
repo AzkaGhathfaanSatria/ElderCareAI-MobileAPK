@@ -237,7 +237,7 @@ class _RoleCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: selected ? const Color(0x142E48D6) : AppColors.surface,
+            color: selected ? const Color(0x14C1802F) : AppColors.surface,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: selected ? AppColors.accent : AppColors.border,

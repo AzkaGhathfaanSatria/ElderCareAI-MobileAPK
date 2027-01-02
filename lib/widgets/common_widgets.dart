@@ -111,7 +111,7 @@ class _LogoPainter extends CustomPainter {
     canvas.drawPath(archPath, arch);
 
     final pulse = Paint()
-      ..color = const Color(0xFFFF6A55)
+      ..color = const Color(0xFFE8806A)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.8 * unit
       ..strokeCap = StrokeCap.round
@@ -145,7 +145,7 @@ class StatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isError ? AppColors.danger : AppColors.safe;
-    final background = isError ? const Color(0x1AD02F1D) : const Color(0x1A17804C);
+    final background = isError ? const Color(0x1AB0432C) : const Color(0x1A74804A);
 
     return Semantics(
       liveRegion: true,
